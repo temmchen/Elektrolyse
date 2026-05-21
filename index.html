@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Elektrolyse · Interaktives Dashboard</title>
+<meta name="description" content="Interaktives Lern-Dashboard zur Elektrolyse mit animierter Zelle, verschiedenen Elektrolyten und Elektrodenmaterialien, Redoxgleichungen und Hell-/Dunkelmodus." />
+<style>
+/* ============================================================
+   THEME-VARIABLEN (Hell & Dunkel)
+   ============================================================ */
+:root {
+  --bg: #f5f7fb;
+  --bg-gradient-1: #eef2ff;
+  --bg-gradient-2: #fdf2f8;
+  --panel: #ffffff;
+  --panel-soft: #f8fafc;
+  --text: #0f172a;
+  --text-soft: #475569;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --accent-2: #db2777;
+  --positive: #dc2626;       /* Anode + */
+  --negative: #2563eb;       /* Kathode − */
+  --wire: #475569;
+  --solution: #cfe6ff;
+  --solution-edge: #93c5fd;
+  --beaker: #cbd5e1;
+  --gas-h2: #38bdf8;
+  --gas-o2: #f97316;
+  --gas-cl2: #84cc16;
+  --gas-i2:  #a855f7;
+  --gas-br2: #b45309;
+  --metal-cu: #b45309;
+  --metal-ag: #94a3b8;
+  --metal-zn: #64748b;
+  --metal-pb: #475569;
+  --metal-na: #facc15;
+  --metal-al: #94a3b8;
+  --cation: #ef4444;
+  --anion: #22c55e;
+  --electron: #facc15;
+  --shadow: 0 10px 30px -12px rgba(15, 23, 42, .15);
+  --shadow-strong: 0 18px 50px -14px rgba(15, 23, 42, .25);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1020;
+  --bg-gradient-1: #0f172a;
+  --bg-gradient-2: #1e1b4b;
+  --panel: #111a2e;
+  --panel-soft: #0f172a;
+  --text: #e2e8f0;
+  --text-soft: #cbd5e1;
+  --text-muted: #64748b;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --accent: #60a5fa;
+  --accent-soft: #1e3a8a;
+  --accent-2: #f472b6;
+  --positive: #f87171;
+  --negative: #60a5fa;
+  --wire: #94a3b8;
+  --solution: #1e3a8a;
+  --solution-edge: #3b82f6;
+  --beaker: #475569;
+  --gas-h2: #7dd3fc;
+  --gas-o2: #fb923c;
+  --gas-cl2: #a3e635;
+  --gas-i2: #c084fc;
+  --gas-br2: #d97706;
+  --metal-cu: #fb923c;
+  --metal-ag: #cbd5e1;
+  --metal-zn: #94a3b8;
+  --metal-pb: #64748b;
+  --metal-na: #fde047;
+  --metal-al: #cbd5e1;
+  --cation: #fca5a5;
+  --anion: #86efac;
+  --electron: #fde047;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+  --shadow-strong: 0 18px 50px -14px rgba(0, 0, 0, .8);
+}
+
+/* ============================================================
+   BASIS
+   ============================================================ */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--bg-gradient-1) 0%, transparent 60%),
+    radial-gradient(1000px 700px at 110% 10%, var(--bg-gradient-2) 0%, transparent 55%),
+    var(--bg);
+  min-height: 100vh;
+  line-height: 1.55;
+  transition: background-color .3s ease, color .3s ease;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 36px) 80px;
+}
+
+/* HEADER */
+header.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 0 8px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid; place-items: center;
+  color: white;
+  font-weight: 800;
+  font-size: 20px;
+  box-shadow: var(--shadow);
+}
+.brand h1 {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 28px);
+  letter-spacing: -0.02em;
+}
+.brand p {
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.header-actions {
+  display: flex; gap: 10px; align-items: center;
+}
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform .15s ease, background .2s ease;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { transform: translateY(-1px); }
+.theme-toggle .icon { font-size: 16px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* GRID LAYOUT */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 20px;
+  margin-top: 18px;
+}
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(0deg, var(--panel) 0%, var(--panel-soft) 100%);
+}
+.panel-header h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+.panel-body { padding: 18px; }
+
+/* CONTROLS */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 12px; font-weight: 700;
+  color: var(--text-soft);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.field select, .field input[type="range"] {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-soft);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field input[type="range"] { padding: 0; }
+
+.toggle-row {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.chip-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--panel-soft);
+  color: var(--text-soft);
+  padding: 6px 12px; border-radius: 999px;
+  cursor: pointer; font-size: 13px; font-weight: 600;
+  transition: all .15s ease;
+}
+.chip-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.chip-btn:hover { transform: translateY(-1px); }
+
+/* CELL CANVAS */
+.cell-wrap {
+  position: relative;
+  background:
+    radial-gradient(800px 400px at 50% 10%, rgba(255,255,255,.08), transparent 70%),
+    var(--panel-soft);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.cell-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 560px;
+}
+
+/* INFO PANEL */
+.info-panel { display: flex; flex-direction: column; gap: 16px; }
+.info-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+}
+.info-card h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-soft);
+  display: flex; align-items: center; gap: 8px;
+}
+.eq-block {
+  font-family: "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace;
+  font-size: 15px;
+  background: var(--panel-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin: 6px 0;
+  color: var(--text);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.eq-block.cathode { border-left: 4px solid var(--negative); }
+.eq-block.anode   { border-left: 4px solid var(--positive); }
+.eq-block.overall { border-left: 4px solid var(--accent-2); background: linear-gradient(90deg, var(--accent-soft) 0%, var(--panel-soft) 100%); }
+.eq-label {
+  font-size: 11px; font-weight: 800; color: var(--text-soft);
+  text-transform: uppercase; letter-spacing: .08em;
+  margin-bottom: 2px;
+}
+
+/* TAGS */
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 12px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-soft);
+  color: var(--text-soft);
+}
+.tag.product { color: #047857; border-color: #6ee7b7; background: rgba(16,185,129,.08); }
+.tag.gas     { color: #1d4ed8; border-color: #93c5fd; background: rgba(59,130,246,.08); }
+.tag.metal   { color: #b45309; border-color: #fbbf24; background: rgba(245,158,11,.10); }
+.tag.warn    { color: #b91c1c; border-color: #fca5a5; background: rgba(239,68,68,.08); }
+
+[data-theme="dark"] .tag.product { color: #6ee7b7; background: rgba(16,185,129,.15); border-color: #047857; }
+[data-theme="dark"] .tag.gas     { color: #93c5fd; background: rgba(59,130,246,.15); border-color: #1d4ed8; }
+[data-theme="dark"] .tag.metal   { color: #fbbf24; background: rgba(245,158,11,.18); border-color: #b45309; }
+[data-theme="dark"] .tag.warn    { color: #fca5a5; background: rgba(239,68,68,.15); border-color: #b91c1c; }
+
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; font-size: 14px; }
+.kv dt { color: var(--text-soft); font-weight: 600; }
+.kv dd { margin: 0; color: var(--text); }
+
+/* LEGEND */
+.legend {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-soft);
+}
+.legend-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text-soft);
+}
+.swatch {
+  width: 18px; height: 18px; border-radius: 999px;
+  display: inline-block;
+  border: 2px solid rgba(0,0,0,.1);
+}
+
+/* THEORY */
+.theory {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.theory .card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.theory h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: var(--text);
+}
+.theory p { margin: 0 0 8px; color: var(--text-soft); font-size: 14px; }
+.theory ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-soft); font-size: 14px; }
+.theory li { margin: 4px 0; }
+
+.note {
+  border-left: 4px solid var(--accent-2);
+  background: var(--panel-soft);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-top: 10px;
+}
+
+/* FOOTER */
+footer.app-footer {
+  margin-top: 36px;
+  padding: 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ============================================================
+   ANIMATIONEN
+   ============================================================ */
+@keyframes bubble {
+  0%   { transform: translateY(0)    scale(1);   opacity: 0; }
+  10%  {                                          opacity: 1; }
+  90%  {                                          opacity: 1; }
+  100% { transform: translateY(-160px) scale(.4); opacity: 0; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .55; }
+}
+@keyframes drift-cation {
+  0%   { transform: translateX(140px) translateY(var(--y,0)); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateX(0)     translateY(var(--y,0)); opacity: 0; }
+}
+@keyframes drift-anion {
+  0%   { transform: translateX(0)      translateY(var(--y,0)); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateX(140px)  translateY(var(--y,0)); opacity: 0; }
+}
+@keyframes electron-flow {
+  0%   { offset-distance: 0%;   opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes grow-deposit {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+.ion {
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.bubble {
+  animation: bubble 3s linear infinite;
+  transform-origin: center;
+}
+
+.electron {
+  fill: var(--electron);
+  stroke: #b45309;
+  stroke-width: 0.8;
+  offset-path: path('M 120,90 L 120,30 L 580,30 L 580,90');
+  animation: electron-flow 3s linear infinite;
+}
+
+.deposit-layer {
+  transform-origin: bottom center;
+  animation: grow-deposit 4s ease-out forwards;
+}
+
+/* responsive font for equations */
+@media (max-width: 600px) {
+  .eq-block { font-size: 13px; }
+}
+
+</style>
+</head>
+<body data-theme="light">
+
+<div class="container">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>Elektrolyse · Interaktives Dashboard</h1>
+        <p>Animierte Zelle · Elektrolyte · Elektroden · Redoxgleichungen</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge" id="modeBadge">Wässrige Lösung</span>
+      <button class="theme-toggle" id="themeToggle" title="Hell/Dunkel umschalten">
+        <span class="icon" id="themeIcon">🌙</span>
+        <span id="themeLabel">Dunkelmodus</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== STEUERUNG ===== -->
+  <section class="panel" style="margin-top:14px;">
+    <div class="panel-header">
+      <h2>🧪 Versuchs-Steuerung</h2>
+      <span class="badge" id="cellTitle">NaCl(aq) · Pt | Pt</span>
+    </div>
+    <div class="panel-body">
+      <div class="controls">
+        <div class="field">
+          <label for="electrolyteSel">Elektrolyt</label>
+          <select id="electrolyteSel"></select>
+        </div>
+        <div class="field">
+          <label for="anodeSel">Anodenmaterial (+)</label>
+          <select id="anodeSel"></select>
+        </div>
+        <div class="field">
+          <label for="cathodeSel">Kathodenmaterial (−)</label>
+          <select id="cathodeSel"></select>
+        </div>
+        <div class="field">
+          <label for="voltageSel">Spannung: <span id="voltageOut">4.0 V</span></label>
+          <input type="range" id="voltageSel" min="1" max="12" step="0.5" value="4" />
+        </div>
+        <div class="field">
+          <label>Animation</label>
+          <div class="toggle-row">
+            <button class="chip-btn active" id="playBtn">▶ Start</button>
+            <button class="chip-btn" id="pauseBtn">⏸ Pause</button>
+            <button class="chip-btn" id="resetBtn">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ANIMIERTE ZELLE ===== -->
+    <div class="cell-wrap">
+      <svg id="cellSvg" class="cell-svg" viewBox="0 0 700 510" xmlns="http://www.w3.org/2000/svg" aria-label="Animierte Elektrolysezelle">
+        <defs>
+          <!-- Gradient für Lösung -->
+          <linearGradient id="solGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"  stop-color="var(--solution-edge)" stop-opacity=".4"/>
+            <stop offset="100%" stop-color="var(--solution)" stop-opacity=".95"/>
+          </linearGradient>
+          <linearGradient id="beakerGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"  stop-color="var(--beaker)" stop-opacity=".2"/>
+            <stop offset="100%" stop-color="var(--beaker)" stop-opacity=".6"/>
+          </linearGradient>
+
+          <!-- Batterie -->
+          <symbol id="battery" viewBox="0 0 80 40">
+            <rect x="2" y="6" width="60" height="28" rx="3" fill="var(--panel)" stroke="var(--text-soft)" stroke-width="2"/>
+            <rect x="62" y="14" width="10" height="12" rx="2" fill="var(--text-soft)"/>
+            <text x="18" y="26" font-size="14" fill="var(--text-soft)" font-weight="700">+</text>
+            <text x="44" y="26" font-size="14" fill="var(--text-soft)" font-weight="700">−</text>
+          </symbol>
+
+          <!-- Filter für Glühen -->
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Hintergrund-Beschriftung (ganz oben) -->
+        <text x="350" y="16" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600" letter-spacing="2">ELEKTROLYSEZELLE</text>
+
+        <!-- Stromkabel (oben) -->
+        <path id="wireTop" d="M 120,110 L 120,70 L 285,70" stroke="var(--wire)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M 415,70 L 580,70 L 580,110" stroke="var(--wire)" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- Batterie -->
+        <use href="#battery" x="310" y="50" width="80" height="40"/>
+        <!-- Spannungslabel UNTER der Batterie, damit nichts mit "ELEKTROLYSEZELLE" kollidiert -->
+        <text x="350" y="104" text-anchor="middle" fill="var(--text-soft)" font-size="12" font-weight="700">
+          <tspan id="voltageLabel">4.0 V</tspan>
+        </text>
+
+        <!-- Elektronenfluss-Animation -->
+        <g id="electronGroup"></g>
+
+        <!-- Becherglas -->
+        <path d="M 90,160 L 90,420 Q 90,450 120,450 L 580,450 Q 610,450 610,420 L 610,160"
+              fill="url(#beakerGrad)" stroke="var(--beaker)" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Lösung -->
+        <path d="M 95,195 L 95,415 Q 95,445 122,445 L 578,445 Q 605,445 605,415 L 605,195 Z"
+              fill="url(#solGrad)" id="solutionFill"/>
+        <!-- Wasseroberfläche-Wellen -->
+        <path id="surface" d="M 95,195 Q 200,185 350,195 T 605,195" stroke="var(--solution-edge)" stroke-width="2" fill="none" opacity=".7"/>
+
+        <!-- Kathode (links, −) -->
+        <g id="cathodeGroup">
+          <rect id="cathodeBar" x="110" y="110" width="20" height="320" rx="3" fill="var(--metal-cu)" stroke="var(--text-soft)" stroke-width="1.5"/>
+          <text x="120" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="var(--negative)">−</text>
+          <!-- Abscheidungs-Layer -->
+          <rect id="cathodeDeposit" x="110" y="400" width="20" height="0" rx="2" fill="var(--metal-cu)" opacity=".95"/>
+        </g>
+
+        <!-- Anode (rechts, +) -->
+        <g id="anodeGroup">
+          <rect id="anodeBar" x="570" y="110" width="20" height="320" rx="3" fill="var(--metal-ag)" stroke="var(--text-soft)" stroke-width="1.5"/>
+          <text x="580" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="var(--positive)">+</text>
+          <!-- Korrosions-/Auflösungs-Effekt -->
+          <rect id="anodeCorrosion" x="570" y="110" width="20" height="0" rx="2" fill="var(--accent-2)" opacity="0"/>
+        </g>
+
+        <!-- Ionen-Container -->
+        <g id="ionGroup"></g>
+
+        <!-- Blasen-Container -->
+        <g id="bubbleGroup"></g>
+
+        <!-- Beschriftungen Anion/Kation Pfeile (deutlich, mit Pfeilspitzen) -->
+        <g id="arrowGroup" opacity=".85">
+          <!-- Kationen Pfeil (Mitte -> links) -->
+          <line x1="290" y1="305" x2="205" y2="305" stroke="var(--cation)" stroke-width="2.5"/>
+          <polygon points="200,305 213,300 213,310" fill="var(--cation)"/>
+          <text x="247" y="295" text-anchor="middle" fill="var(--cation)" font-size="11.5" font-weight="800">Kationen → Kathode</text>
+
+          <!-- Anionen Pfeil (Mitte -> rechts) deutlich abgesetzt -->
+          <line x1="410" y1="355" x2="495" y2="355" stroke="var(--anion)" stroke-width="2.5"/>
+          <polygon points="500,355 487,350 487,360" fill="var(--anion)"/>
+          <text x="453" y="345" text-anchor="middle" fill="var(--anion)" font-size="11.5" font-weight="800">Anionen → Anode</text>
+        </g>
+
+        <!-- Beschriftung des Elektrolyten (Mitte unten, innen) -->
+        <text id="electrolyteText" x="350" y="430" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)" opacity=".85">
+          NaCl (aq)
+        </text>
+
+        <!-- Becher-Boden Linie als optische Trennung -->
+        <line x1="90" y1="455" x2="610" y2="455" stroke="var(--border)" stroke-width="0" />
+
+        <!-- Beschriftung der Elektroden UNTERHALB des Bechers -->
+        <g>
+          <text x="120" y="475" text-anchor="middle" font-size="12" font-weight="800" fill="var(--negative)">KATHODE</text>
+          <text id="cathodeLabel" x="120" y="492" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-soft)">Pt (inert)</text>
+
+          <text x="580" y="475" text-anchor="middle" font-size="12" font-weight="800" fill="var(--positive)">ANODE</text>
+          <text id="anodeLabel" x="580" y="492" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-soft)">Pt (inert)</text>
+        </g>
+      </svg>
+
+      <!-- Legende -->
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:var(--cation)"></span>Kation (positiv)</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--anion)"></span>Anion (negativ)</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--electron)"></span>Elektron e⁻</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--gas-h2)"></span>H₂</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--gas-o2)"></span>O₂</div>
+        <div class="legend-item"><span class="swatch" style="background:var(--gas-cl2)"></span>Cl₂</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HAUPT-GRID ===== -->
+  <div class="grid">
+    <!-- LINKS: Reaktionsanzeige -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>⚗️ Reaktionen an den Elektroden</h2>
+        <span class="badge" id="reactionBadge">Elektrolyse</span>
+      </div>
+      <div class="panel-body">
+        <div class="info-card" style="border-left:4px solid var(--negative); margin-bottom:14px;">
+          <h3>🔵 Kathode (Reduktion · Elektronenaufnahme)</h3>
+          <div class="eq-label">Halbgleichung</div>
+          <div class="eq-block cathode" id="cathodeEq">2 H₂O + 2 e⁻ → H₂ + 2 OH⁻</div>
+          <p id="cathodeDesc" style="margin:6px 0 0; color:var(--text-soft); font-size:13.5px;">
+            An der Kathode werden Kationen oder Wassermoleküle reduziert.
+          </p>
+        </div>
+
+        <div class="info-card" style="border-left:4px solid var(--positive); margin-bottom:14px;">
+          <h3>🔴 Anode (Oxidation · Elektronenabgabe)</h3>
+          <div class="eq-label">Halbgleichung</div>
+          <div class="eq-block anode" id="anodeEq">2 Cl⁻ → Cl₂ + 2 e⁻</div>
+          <p id="anodeDesc" style="margin:6px 0 0; color:var(--text-soft); font-size:13.5px;">
+            An der Anode werden Anionen oder das Anodenmaterial oxidiert.
+          </p>
+        </div>
+
+        <div class="info-card" style="border-left:4px solid var(--accent-2);">
+          <h3>⚡ Gesamtreaktion</h3>
+          <div class="eq-block overall" id="overallEq">2 NaCl + 2 H₂O → 2 NaOH + H₂ + Cl₂</div>
+          <p id="overallDesc" style="margin:6px 0 0; color:var(--text-soft); font-size:13.5px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECHTS: Steckbrief & Stoffe -->
+    <aside class="info-panel">
+      <div class="info-card">
+        <h3>📋 Versuchs-Steckbrief</h3>
+        <dl class="kv">
+          <dt>Elektrolyt</dt><dd id="kElectrolyte">NaCl, wässrige Lösung</dd>
+          <dt>Kationen</dt><dd id="kCations">Na⁺, H⁺</dd>
+          <dt>Anionen</dt><dd id="kAnions">Cl⁻, OH⁻</dd>
+          <dt>Anode</dt><dd id="kAnode">Platin (inert)</dd>
+          <dt>Kathode</dt><dd id="kCathode">Platin (inert)</dd>
+          <dt>U<sub>min</sub></dt><dd id="kVoltage">~ 2.2 V</dd>
+          <dt>Zellentyp</dt><dd id="kCellType">Wässrige Elektrolyse</dd>
+        </dl>
+      </div>
+
+      <div class="info-card">
+        <h3>🧯 Edukte & Produkte</h3>
+        <div style="margin-bottom:8px;">
+          <div class="eq-label">Edukte</div>
+          <div class="tag-list" id="eduktTags"></div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div class="eq-label">Produkte Kathode</div>
+          <div class="tag-list" id="cathProdTags"></div>
+        </div>
+        <div>
+          <div class="eq-label">Produkte Anode</div>
+          <div class="tag-list" id="anProdTags"></div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>💡 Hinweise & Besonderheiten</h3>
+        <div class="note" id="noteBox">
+          Bei NaCl(aq) entsteht wegen Überspannung Chlor an der Anode statt Sauerstoff (Chlor-Alkali-Elektrolyse).
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===== THEORIE ===== -->
+  <section class="theory">
+    <div class="card">
+      <h3>1 · Was ist Elektrolyse?</h3>
+      <p>
+        Bei der Elektrolyse wird durch elektrische Energie eine freiwillig nicht ablaufende
+        Redoxreaktion erzwungen. Der Stromfluss zerlegt einen Stoff (Elektrolyt) in seine
+        Bestandteile.
+      </p>
+      <ul>
+        <li><strong>Kathode (−):</strong> hier findet die <em>Reduktion</em> statt</li>
+        <li><strong>Anode (+):</strong> hier findet die <em>Oxidation</em> statt</li>
+        <li>Kationen wandern zur Kathode, Anionen zur Anode</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>2 · Faraday-Gesetze</h3>
+      <p>Die abgeschiedene Stoffmenge ist proportional zur Ladung:</p>
+      <div class="eq-block">m = (M · I · t) / (z · F)</div>
+      <ul>
+        <li>m … abgeschiedene Masse [g]</li>
+        <li>M … molare Masse [g/mol]</li>
+        <li>I … Stromstärke [A], t … Zeit [s]</li>
+        <li>z … Ladungszahl, F = 96 485 C/mol</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>3 · Zersetzungsspannung</h3>
+      <p>
+        Die Mindestspannung, um die Elektrolyse zu starten, hängt von den Standard-Elektrodenpotenzialen
+        ab und wird durch <em>Überspannung</em> (η) zusätzlich erhöht:
+      </p>
+      <div class="eq-block">U<sub>zers</sub> = ΔE° + η<sub>An</sub> + η<sub>Kat</sub></div>
+      <p>Praxisbeispiel: theoretisch H₂O ab 1,23 V – real eher 1,8–2,0 V.</p>
+    </div>
+
+    <div class="card">
+      <h3>4 · Inerte vs. aktive Elektroden</h3>
+      <p><strong>Inert</strong> (Pt, Au, C-Graphit): nehmen nicht teil – nur Lösung wird zersetzt.</p>
+      <p><strong>Aktiv</strong> (Cu, Ag, Zn, Fe …): die Anode löst sich auf (Raffination, Galvanik).</p>
+      <div class="note">
+        Beispiel: Cu-Anode in CuSO₄ → Kupfer geht in Lösung, scheidet sich an der Kathode wieder rein ab.
+        Industrielle <em>Kupferraffination</em>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>5 · Schmelzflusselektrolyse</h3>
+      <p>
+        Für sehr unedle Metalle (Na, K, Mg, Al) ist die wässrige Elektrolyse unmöglich, da
+        zuerst H₂ entsteht. Man elektrolysiert die <strong>Salzschmelze</strong>.
+      </p>
+      <ul>
+        <li>NaCl(l) → Na + ½ Cl₂ (Downs-Verfahren)</li>
+        <li>Al₂O₃ in Kryolith → Al + CO₂ (Hall-Héroult)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>6 · Anwendungen</h3>
+      <ul>
+        <li><strong>Chlor-Alkali-Elektrolyse</strong> – Cl₂, H₂, NaOH</li>
+        <li><strong>Galvanik</strong> – Versilbern, Vergolden, Verzinken, Verchromen</li>
+        <li><strong>Aluminium-Herstellung</strong> – Hall-Héroult</li>
+        <li><strong>Wasserstoff-Herstellung</strong> – grüner H₂ aus H₂O</li>
+        <li><strong>Metall-Raffination</strong> – hochreines Cu, Ni, Zn</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    Erstellt für Lehr- und Lernzwecke · Single-File HTML · Hell &amp; Dunkel · Open Source
+    <br/>© 2026 · Reaktionsdaten basieren auf gängigen Lehrbüchern (Mortimer · Riedel · Atkins)
+  </footer>
+</div>
+
+<!-- ============================================================
+     DATENBANK & LOGIK
+     ============================================================ -->
+<script>
+"use strict";
+
+/* ----------------------------------------------------------------
+   ELEKTROLYTE-DATENBANK
+   - jedes Elektrolyt hält die wichtigsten Daten und die
+     Reaktionsableitung in Abhängigkeit von Anode/Kathode-Material
+   ---------------------------------------------------------------- */
+const ELECTROLYTES = {
+  /* ============ WÄSSRIGE LÖSUNGEN ============ */
+  "NaCl_aq": {
+    name: "NaCl – Natriumchlorid (wässrig)",
+    formulaShort: "NaCl(aq)",
+    phase: "aq",
+    cations: ["Na⁺", "H⁺"],
+    anions:  ["Cl⁻", "OH⁻"],
+    Umin: "~ 2.2 V",
+    note: "Chlor-Alkali-Elektrolyse. Wegen Überspannung von O₂ entsteht an der Anode bevorzugt Cl₂ statt O₂.",
+    surfaceColor: "#9be8ff",
+    ionColors: { kation: "var(--cation)", anion: "var(--anion)" },
+    reactions(anode, cathode) {
+      const isAnodeInert = INERT.includes(anode);
+      const anodeEq = isAnodeInert
+        ? "2 Cl⁻ → Cl₂↑ + 2 e⁻"
+        : `${anode} → ${ionLabel(anode)} + ${eCount(anode)} e⁻`;
+      const cathodeEq = "2 H₂O + 2 e⁻ → H₂↑ + 2 OH⁻";
+      const overall = isAnodeInert
+        ? "2 NaCl + 2 H₂O → 2 NaOH + H₂↑ + Cl₂↑"
+        : "2 NaCl + 2 H₂O → 2 NaOH + H₂↑ + Cl₂↑  (mit aktiver Anode: Anode löst sich)";
+      return {
+        cathode: cathodeEq,
+        anode:   anodeEq,
+        overall,
+        cathodeDesc: "Wasser wird reduziert, da Na⁺ ein sehr unedles Kation ist.",
+        anodeDesc:   isAnodeInert
+          ? "Chlorid-Ionen geben Elektronen ab – Cl₂-Gas entsteht."
+          : "Die aktive Anode wird selbst oxidiert und löst sich auf.",
+        overallDesc: "Industriell die Chlor-Alkali-Elektrolyse: Cl₂, H₂ und NaOH.",
+        eduktTags:   [["NaCl(aq)","tag"], ["H₂O","tag"]],
+        cathodeProd: [["H₂","gas"], ["OH⁻","tag"]],
+        anodeProd:   isAnodeInert ? [["Cl₂","gas"]] : [[`${anode}^{n+}`,"metal"]],
+        cathProductColor: "var(--gas-h2)",
+        anProductColor:   "var(--gas-cl2)",
+        bubbleCathode: "H₂", bubbleAnode: "Cl₂"
+      };
+    }
+  },
+
+  "CuSO4_aq": {
+    name: "CuSO₄ – Kupfer(II)-sulfat (wässrig)",
+    formulaShort: "CuSO₄(aq)",
+    phase: "aq",
+    cations: ["Cu²⁺", "H⁺"],
+    anions:  ["SO₄²⁻", "OH⁻"],
+    Umin: "~ 1.5 V",
+    note: "Mit Kupferanode = Raffination (Konzentration bleibt konstant). Mit inerter Anode entsteht O₂ und H₂SO₄.",
+    surfaceColor: "#8cd2ff",
+    ionColors: { kation: "var(--metal-cu)", anion: "var(--anion)" },
+    reactions(anode, cathode) {
+      const inertAnode = INERT.includes(anode);
+      const cathodeEq = "Cu²⁺ + 2 e⁻ → Cu";
+      let anodeEq, overall, anodeDesc, anProd, bubbleAnode;
+      if (anode === "Cu") {
+        anodeEq = "Cu → Cu²⁺ + 2 e⁻";
+        overall = "Cu(Anode) → Cu(Kathode)   [Raffination]";
+        anodeDesc = "Die Kupferanode löst sich auf, Cu²⁺ wandert zur Kathode und scheidet sich rein ab.";
+        anProd = [["Cu²⁺ (in Lösung)","metal"]];
+        bubbleAnode = null;
+      } else if (inertAnode) {
+        anodeEq = "2 H₂O → O₂↑ + 4 H⁺ + 4 e⁻";
+        overall = "2 CuSO₄ + 2 H₂O → 2 Cu + O₂↑ + 2 H₂SO₄";
+        anodeDesc = "An der inerten Anode wird Wasser oxidiert (Sauerstoff-Gas).";
+        anProd = [["O₂","gas"], ["H₂SO₄","tag"]];
+        bubbleAnode = "O₂";
+      } else {
+        anodeEq = `${anode} → ${ionLabel(anode)} + ${eCount(anode)} e⁻`;
+        overall = `${anode}(Anode) löst sich ⟶ Cu scheidet sich an der Kathode ab`;
+        anodeDesc = "Aktives Anodenmaterial wird oxidiert und geht in Lösung.";
+        anProd = [[`${anode}-Ionen`,"metal"]];
+        bubbleAnode = null;
+      }
+      return {
+        cathode: cathodeEq, anode: anodeEq, overall,
+        cathodeDesc: "Cu²⁺ ist edler als H⁺ – es scheidet sich elementares Kupfer ab.",
+        anodeDesc,
+        overallDesc: anode === "Cu"
+          ? "Industrielle Kupferraffination: roher Cu-Anode → reinster Cu-Kathode."
+          : "Wässrige Elektrolyse von Kupfersulfat.",
+        eduktTags:   [["CuSO₄(aq)","tag"], ["H₂O","tag"]],
+        cathodeProd: [["Cu (Metall)","metal"]],
+        anodeProd:   anProd,
+        cathProductColor: "var(--metal-cu)",
+        anProductColor:   inertAnode ? "var(--gas-o2)" : "var(--metal-cu)",
+        bubbleCathode: null, bubbleAnode
+      };
+    }
+  },
+
+  "H2SO4_aq": {
+    name: "H₂SO₄ – verdünnte Schwefelsäure",
+    formulaShort: "H₂SO₄(aq)",
+    phase: "aq",
+    cations: ["H⁺"],
+    anions:  ["SO₄²⁻", "OH⁻"],
+    Umin: "~ 1.8 V",
+    note: "Klassische Knallgas-Elektrolyse: SO₄²⁻ wird kaum oxidiert, statt­dessen Wasser → O₂. Verhältnis V(H₂):V(O₂) = 2:1.",
+    surfaceColor: "#bde0ff",
+    ionColors: { kation: "var(--cation)", anion: "var(--anion)" },
+    reactions(anode, cathode) {
+      const cathodeEq = "2 H⁺ + 2 e⁻ → H₂↑";
+      const anodeEq   = INERT.includes(anode)
+        ? "2 H₂O → O₂↑ + 4 H⁺ + 4 e⁻"
+        : `${anode} → ${ionLabel(anode)} + ${eCount(anode)} e⁻`;
+      return {
+        cathode: cathodeEq, anode: anodeEq,
+        overall: "2 H₂O → 2 H₂↑ + O₂↑    (Knallgas)",
+        cathodeDesc: "Hydronium-Ionen werden zu Wasserstoff reduziert.",
+        anodeDesc:   "Wasser wird zu Sauerstoff oxidiert – Sulfat ist sehr stabil.",
+        overallDesc: "Die Schwefelsäure dient nur als Leitelektrolyt; netto wird Wasser zersetzt.",
+        eduktTags:   [["H₂O","tag"], ["H₂SO₄ (Katalysator)","tag"]],
+        cathodeProd: [["H₂","gas"]],
+        anodeProd:   [["O₂","gas"]],
+        cathProductColor: "var(--gas-h2)",
+        anProductColor:   "var(--gas-o2)",
+        bubbleCathode: "H₂", bubbleAnode: "O₂"
+      };
+    }
+  },
+
+  "NaOH_aq": {
+    name: "NaOH – Natronlauge (wässrig)",
+    formulaShort: "NaOH(aq)",
+    phase: "aq",
+    cations: ["Na⁺", "H⁺"],
+    anions:  ["OH⁻"],
+    Umin: "~ 1.8 V",
+    note: "Membran- und Diaphragma-Verfahren bei alkalischer Wasserelektrolyse. Effiziente H₂-Erzeugung.",
+    surfaceColor: "#c2f0e2",
+    ionColors: { kation: "var(--cation)", anion: "var(--anion)" },
+    reactions(anode, cathode) {
+      return {
+        cathode: "2 H₂O + 2 e⁻ → H₂↑ + 2 OH⁻",
+        anode:   "4 OH⁻ → O₂↑ + 2 H₂O + 4 e⁻",
+        overall: "2 H₂O → 2 H₂↑ + O₂↑",
+        cathodeDesc: "Wassermoleküle werden im Alkalischen reduziert.",
+        anodeDesc:   "Hydroxid-Ionen werden zu O₂ und Wasser oxidiert.",
+        overallDesc: "Alkalische Wasserelektrolyse, Grundlage moderner Wasserstoff-Erzeugung.",
+        eduktTags:   [["H₂O","tag"], ["NaOH (Elektrolyt)","tag"]],
+        cathodeProd: [["H₂","gas"], ["OH⁻","tag"]],
+        anodeProd:   [["O₂","gas"], ["H₂O","tag"]],
+        cathProductColor: "var(--gas-h2)",
+        anProductColor:   "var(--gas-o2)",
+        bubbleCathode: "H₂", bubbleAnode: "O₂"
+      };
+    }
+  },
+
+  "AgNO3_aq": {
+    name: "AgNO₃ – Silbernitrat (wässrig)",
+    formulaShort: "AgNO₃(aq)",
+    phase: "aq",
+    cations: ["Ag⁺", "H⁺"],
+    anions:  ["NO₃⁻", "OH⁻"],
+    Umin: "~ 1.0 V",
+    note: "Mit Silber-Anode: Galvanik (Versilbern). Mit inerter Anode: O₂-Entwicklung und HNO₃-Bildung.",
+    surfaceColor: "#e2e8f0",
+    ionColors: { kation: "var(--metal-ag)", anion: "var(--anion)" },
+    reactions(anode, cathode) {
+      const cathodeEq = "Ag⁺ + e⁻ → Ag";
+      let anodeEq, overall, anodeDesc, anProd, bubbleAnode;
+      if (anode === "Ag") {
+        anodeEq = "Ag → Ag⁺ + e⁻";
+        overall = "Ag(Anode) → Ag(Werkstück)    [Versilbern]";
+        anodeDesc = "Die Silberanode löst sich, Ag wird auf dem Werkstück abgeschieden.";
+        anProd = [["Ag⁺ (in Lösung)","metal"]];
+        bubbleAnode = null;
+      } else if (INERT.includes(anode)) {
+        anodeEq = "2 H₂O → O₂↑ + 4 H⁺ + 4 e⁻";
+        overall = "4 AgNO₃ + 2 H₂O → 4 Ag + O₂↑ + 4 HNO₃";
+        anodeDesc = "Wasser wird oxidiert – Sauerstoff steigt auf, Lösung wird sauer.";
+        anProd = [["O₂","gas"], ["HNO₃","tag"]];
+        bubbleAnode = "O₂";
+      } else {
+        anodeEq = `${anode} → ${ionLabel(anode)} + ${eCount(anode)} e⁻`;
+        overall = `${anode} wird oxidiert ⟶ Ag scheidet sich an der Kathode ab`;
+        anodeDesc = "Aktives Anodenmaterial geht in Lösung.";
+        anProd = [[`${anode}-Ionen`,"metal"]];
+        bubbleAnode = null;
+      }
+      return {
+        cathode: cathodeEq, anode: anodeEq, overall,
+        cathodeDesc: "Ag⁺ ist edel – elementares Silber scheidet sich ab.",
+        anodeDesc, overallDesc: "Klassische Galvanik-Reaktion.",
+        eduktTags:   [["AgNO₃(aq)","tag"]],
+        cathodeProd: [["Ag (Metall)","metal"]],
+        anodeProd:   anProd,
+        cathProductColor: "var(--metal-ag)",
+        anProductColor:   INERT.includes(anode) ? "var(--gas-o2)" : "var(--metal-ag)",
+        bubbleCathode: null, bubbleAnode
+      };
+    }
+  },
+
+  "ZnSO4_aq": {
+    name: "ZnSO₄ – Zinksulfat (wässrig)",
+    formulaShort: "ZnSO₄(aq)",
+    phase: "aq",
+    cations: ["Zn²⁺", "H⁺"],
+    anions:  ["SO₄²⁻", "OH⁻"],
+    Umin: "~ 2.0 V",
+    note: "Trotz unedlerem Zn entsteht an der Kathode tatsächlich Zink (hohe H₂-Überspannung am Zn-Substrat).",
+    surfaceColor: "#dbeafe",
+    ionColors: { kation: "var(--metal-zn)", anion: "var(--anion)" },
+    reactions(anode, cathode) {
+      return {
+        cathode: "Zn²⁺ + 2 e⁻ → Zn",
+        anode:   INERT.includes(anode)
+          ? "2 H₂O → O₂↑ + 4 H⁺ + 4 e⁻"
+          : `${anode} → ${ionLabel(anode)} + ${eCount(anode)} e⁻`,
+        overall: "2 ZnSO₄ + 2 H₂O → 2 Zn + O₂↑ + 2 H₂SO₄",
+        cathodeDesc: "Wegen H₂-Überspannung wird Zn²⁺ reduziert (Galvanik: Verzinken).",
+        anodeDesc:   INERT.includes(anode) ? "Wasser wird zu O₂ oxidiert." : "Aktive Anode löst sich.",
+        overallDesc: "Grundlage des Verzinkens (Korrosionsschutz).",
+        eduktTags:   [["ZnSO₄(aq)","tag"], ["H₂O","tag"]],
+        cathodeProd: [["Zn (Metall)","metal"]],
+        anodeProd:   INERT.includes(anode) ? [["O₂","gas"], ["H₂SO₄","tag"]] : [[`${anode}-Ionen`,"metal"]],
+        cathProductColor: "var(--metal-zn)",
+        anProductColor:   INERT.includes(anode) ? "var(--gas-o2)" : "var(--metal-zn)",
+        bubbleCathode: null, bubbleAnode: INERT.includes(anode) ? "O₂" : null
+      };
+    }
+  },
+
+  "HCl_aq": {
+    name: "HCl – Salzsäure (wässrig)",
+    formulaShort: "HCl(aq)",
+    phase: "aq",
+    cations: ["H⁺"],
+    anions:  ["Cl⁻", "OH⁻"],
+    Umin: "~ 1.4 V",
+    note: "Direkte Spaltung in H₂ und Cl₂. Bei verdünnter HCl kann teilweise auch O₂ entstehen.",
+    surfaceColor: "#fde68a",
+    ionColors: { kation: "var(--cation)", anion: "var(--gas-cl2)" },
+    reactions(anode, cathode) {
+      return {
+        cathode: "2 H⁺ + 2 e⁻ → H₂↑",
+        anode:   INERT.includes(anode) ? "2 Cl⁻ → Cl₂↑ + 2 e⁻" : `${anode} → ${ionLabel(anode)} + ${eCount(anode)} e⁻`,
+        overall: "2 HCl → H₂↑ + Cl₂↑",
+        cathodeDesc: "H⁺ wird zu Wasserstoff reduziert.",
+        anodeDesc:   INERT.includes(anode) ? "Chlorid wird zu Chlor-Gas oxidiert." : "Anodenmaterial löst sich.",
+        overallDesc: "Vollständige Spaltung der Salzsäure.",
+        eduktTags:   [["HCl(aq)","tag"]],
+        cathodeProd: [["H₂","gas"]],
+        anodeProd:   INERT.includes(anode) ? [["Cl₂","gas"]] : [[`${anode}-Ionen`,"metal"]],
+        cathProductColor: "var(--gas-h2)",
+        anProductColor:   "var(--gas-cl2)",
+        bubbleCathode: "H₂", bubbleAnode: INERT.includes(anode) ? "Cl₂" : null
+      };
+    }
+  },
+
+  "KI_aq": {
+    name: "KI – Kaliumiodid (wässrig)",
+    formulaShort: "KI(aq)",
+    phase: "aq",
+    cations: ["K⁺", "H⁺"],
+    anions:  ["I⁻", "OH⁻"],
+    Umin: "~ 1.3 V",
+    note: "Schulversuch: an der Anode bildet sich braunes Iod (Stärke-Indikator wird blau-schwarz).",
+    surfaceColor: "#fcd34d",
+    ionColors: { kation: "var(--cation)", anion: "var(--gas-i2)" },
+    reactions(anode, cathode) {
+      return {
+        cathode: "2 H₂O + 2 e⁻ → H₂↑ + 2 OH⁻",
+        anode:   INERT.includes(anode) ? "2 I⁻ → I₂ + 2 e⁻" : `${anode} → ${ionLabel(anode)} + ${eCount(anode)} e⁻`,
+        overall: "2 KI + 2 H₂O → 2 KOH + H₂↑ + I₂",
+        cathodeDesc: "Wasser wird reduziert – K⁺ ist zu unedel.",
+        anodeDesc:   INERT.includes(anode) ? "Iodid wird zu elementarem Iod oxidiert (Braunfärbung)." : "Anodenmaterial löst sich.",
+        overallDesc: "Klassischer Schulversuch mit Phenolphthalein und Stärke-Lösung.",
+        eduktTags:   [["KI(aq)","tag"], ["H₂O","tag"]],
+        cathodeProd: [["H₂","gas"], ["KOH","tag"]],
+        anodeProd:   INERT.includes(anode) ? [["I₂ (braun)","gas"]] : [[`${anode}-Ionen`,"metal"]],
+        cathProductColor: "var(--gas-h2)",
+        anProductColor:   "var(--gas-i2)",
+        bubbleCathode: "H₂", bubbleAnode: INERT.includes(anode) ? "I₂" : null
+      };
+    }
+  },
+
+  /* ============ SCHMELZEN ============ */
+  "NaCl_l": {
+    name: "NaCl(l) – Natriumchlorid-Schmelze",
+    formulaShort: "NaCl(l)",
+    phase: "l",
+    cations: ["Na⁺"],
+    anions:  ["Cl⁻"],
+    Umin: "~ 4 V",
+    note: "Downs-Verfahren bei ca. 600 °C. Liefert elementares Natrium für die Chemieindustrie.",
+    surfaceColor: "#fef9c3",
+    ionColors: { kation: "var(--metal-na)", anion: "var(--gas-cl2)" },
+    reactions(anode, cathode) {
+      return {
+        cathode: "Na⁺ + e⁻ → Na",
+        anode:   "2 Cl⁻ → Cl₂↑ + 2 e⁻",
+        overall: "2 NaCl(l) → 2 Na(l) + Cl₂↑",
+        cathodeDesc: "Na⁺ wird zu flüssigem Natrium reduziert.",
+        anodeDesc:   "Chlorid wird zu Chlorgas oxidiert.",
+        overallDesc: "Downs-Verfahren: industrielle Herstellung von Natrium und Chlor.",
+        eduktTags:   [["NaCl(l)","tag"]],
+        cathodeProd: [["Na (flüssig)","metal"]],
+        anodeProd:   [["Cl₂","gas"]],
+        cathProductColor: "var(--metal-na)",
+        anProductColor:   "var(--gas-cl2)",
+        bubbleCathode: null, bubbleAnode: "Cl₂"
+      };
+    }
+  },
+
+  "PbBr2_l": {
+    name: "PbBr₂(l) – Bleibromid-Schmelze",
+    formulaShort: "PbBr₂(l)",
+    phase: "l",
+    cations: ["Pb²⁺"],
+    anions:  ["Br⁻"],
+    Umin: "~ 2.7 V",
+    note: "Klassischer Schulversuch zur Schmelzflusselektrolyse. Brauner Bromdampf an der Anode, Bleitropfen an der Kathode.",
+    surfaceColor: "#fbcfe8",
+    ionColors: { kation: "var(--metal-pb)", anion: "var(--gas-br2)" },
+    reactions(anode, cathode) {
+      return {
+        cathode: "Pb²⁺ + 2 e⁻ → Pb",
+        anode:   "2 Br⁻ → Br₂↑ + 2 e⁻",
+        overall: "PbBr₂(l) → Pb(l) + Br₂↑",
+        cathodeDesc: "Pb²⁺ wird zu Blei reduziert (silbergrau).",
+        anodeDesc:   "Bromid wird zu Brom oxidiert (braune Dämpfe).",
+        overallDesc: "Schulversuch: Funktionsweise einer Schmelzflusselektrolyse.",
+        eduktTags:   [["PbBr₂(l)","tag"]],
+        cathodeProd: [["Pb (Metall)","metal"]],
+        anodeProd:   [["Br₂ (braun)","gas"]],
+        cathProductColor: "var(--metal-pb)",
+        anProductColor:   "var(--gas-br2)",
+        bubbleCathode: null, bubbleAnode: "Br₂"
+      };
+    }
+  },
+
+  "Al2O3_kryo": {
+    name: "Al₂O₃ in Kryolith – Hall-Héroult-Prozess",
+    formulaShort: "Al₂O₃ / Na₃AlF₆(l)",
+    phase: "l",
+    cations: ["Al³⁺"],
+    anions:  ["O²⁻"],
+    Umin: "~ 4.0 V",
+    note: "Bei 950 °C. Kryolith senkt Schmelzpunkt von Al₂O₃ (2050 °C → 950 °C). Anode aus Graphit wird verbraucht!",
+    surfaceColor: "#fde68a",
+    ionColors: { kation: "var(--metal-al)", anion: "var(--gas-o2)" },
+    reactions(anode, cathode) {
+      return {
+        cathode: "Al³⁺ + 3 e⁻ → Al",
+        anode:   "2 O²⁻ + C → CO₂↑ + 4 e⁻",
+        overall: "2 Al₂O₃ + 3 C → 4 Al + 3 CO₂↑",
+        cathodeDesc: "Al³⁺ wird zu flüssigem Aluminium reduziert (sinkt ab).",
+        anodeDesc:   "Oxidionen reagieren mit der Graphit-Anode → CO₂. Die Anode wird verbraucht.",
+        overallDesc: "Hall-Héroult-Prozess: weltweit DAS Verfahren zur Aluminium-Herstellung.",
+        eduktTags:   [["Al₂O₃","tag"], ["C (Graphit-Anode)","metal"]],
+        cathodeProd: [["Al (flüssig)","metal"]],
+        anodeProd:   [["CO₂","gas"], ["Anode wird verbraucht","warn"]],
+        cathProductColor: "var(--metal-al)",
+        anProductColor:   "var(--gas-o2)",
+        bubbleCathode: null, bubbleAnode: "CO₂"
+      };
+    }
+  }
+};
+
+/* ----------------------------------------------------------------
+   ELEKTRODENMATERIALIEN
+   ---------------------------------------------------------------- */
+const ELECTRODES = {
+  "Pt": { name: "Platin (inert)",   color: "var(--metal-ag)", ionFmt: "Pt²⁺", e: 2 },
+  "C":  { name: "Graphit (inert)",  color: "#1f2937",         ionFmt: "—",   e: 0 },
+  "Au": { name: "Gold (inert)",     color: "#facc15",         ionFmt: "Au³⁺", e: 3 },
+  "Cu": { name: "Kupfer (aktiv)",   color: "var(--metal-cu)", ionFmt: "Cu²⁺", e: 2 },
+  "Ag": { name: "Silber (aktiv)",   color: "var(--metal-ag)", ionFmt: "Ag⁺",  e: 1 },
+  "Zn": { name: "Zink (aktiv)",     color: "var(--metal-zn)", ionFmt: "Zn²⁺", e: 2 },
+  "Fe": { name: "Eisen (aktiv)",    color: "#475569",         ionFmt: "Fe²⁺", e: 2 },
+  "Ni": { name: "Nickel (aktiv)",   color: "#65a30d",         ionFmt: "Ni²⁺", e: 2 },
+  "Pb": { name: "Blei (aktiv)",     color: "var(--metal-pb)", ionFmt: "Pb²⁺", e: 2 },
+};
+
+const INERT = ["Pt", "C", "Au"];
+function ionLabel(sym){ return ELECTRODES[sym]?.ionFmt || (sym + "ⁿ⁺"); }
+function eCount(sym){  return ELECTRODES[sym]?.e || 2; }
+
+/* ----------------------------------------------------------------
+   DOM-Referenzen
+   ---------------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+const electrolyteSel = $("electrolyteSel");
+const anodeSel       = $("anodeSel");
+const cathodeSel     = $("cathodeSel");
+const voltageSel     = $("voltageSel");
+const voltageOut     = $("voltageOut");
+const voltageLabel   = $("voltageLabel");
+
+const cathodeEqEl    = $("cathodeEq");
+const anodeEqEl      = $("anodeEq");
+const overallEqEl    = $("overallEq");
+const cathodeDescEl  = $("cathodeDesc");
+const anodeDescEl    = $("anodeDesc");
+const overallDescEl  = $("overallDesc");
+const noteBox        = $("noteBox");
+const cellTitle      = $("cellTitle");
+const modeBadge      = $("modeBadge");
+const electrolyteText= $("electrolyteText");
+
+const kElectrolyte   = $("kElectrolyte");
+const kCations       = $("kCations");
+const kAnions        = $("kAnions");
+const kAnode         = $("kAnode");
+const kCathode       = $("kCathode");
+const kVoltage       = $("kVoltage");
+const kCellType      = $("kCellType");
+
+const eduktTags      = $("eduktTags");
+const cathProdTags   = $("cathProdTags");
+const anProdTags     = $("anProdTags");
+
+const anodeBar       = $("anodeBar");
+const cathodeBar     = $("cathodeBar");
+const anodeLabel     = $("anodeLabel");
+const cathodeLabel   = $("cathodeLabel");
+const cathodeDeposit = $("cathodeDeposit");
+const anodeCorrosion = $("anodeCorrosion");
+const solutionFill   = $("solutionFill");
+
+const bubbleGroup    = $("bubbleGroup");
+const ionGroup       = $("ionGroup");
+const electronGroup  = $("electronGroup");
+
+/* ----------------------------------------------------------------
+   DROPDOWNS FÜLLEN
+   ---------------------------------------------------------------- */
+function fillDropdowns(){
+  Object.entries(ELECTROLYTES).forEach(([k, v]) => {
+    const opt = document.createElement("option");
+    opt.value = k; opt.textContent = v.name;
+    electrolyteSel.appendChild(opt);
+  });
+  Object.entries(ELECTRODES).forEach(([k, v]) => {
+    const o1 = document.createElement("option");
+    o1.value = k; o1.textContent = `${k} – ${v.name}`;
+    anodeSel.appendChild(o1);
+    const o2 = o1.cloneNode(true);
+    cathodeSel.appendChild(o2);
+  });
+  electrolyteSel.value = "NaCl_aq";
+  anodeSel.value = "Pt";
+  cathodeSel.value = "Pt";
+}
+fillDropdowns();
+
+/* ----------------------------------------------------------------
+   THEME-TOGGLE
+   ---------------------------------------------------------------- */
+const themeToggle = $("themeToggle");
+const themeIcon   = $("themeIcon");
+const themeLabel  = $("themeLabel");
+const savedTheme  = localStorage_safe("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+applyTheme(savedTheme);
+
+themeToggle.addEventListener("click", () => {
+  const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+});
+function applyTheme(mode){
+  document.body.dataset.theme = mode;
+  themeIcon.textContent  = mode === "dark" ? "☀️" : "🌙";
+  themeLabel.textContent = mode === "dark" ? "Hellmodus" : "Dunkelmodus";
+  try { localStorage.setItem("theme", mode); } catch(e){}
+}
+// Fallback weil Sandbox manchmal kein localStorage erlaubt
+function localStorage_safe(key){
+  try { return localStorage.getItem(key); } catch(e){ return null; }
+}
+
+/* ----------------------------------------------------------------
+   ANIMATIONS-ENGINE (requestAnimationFrame, garantiert robust)
+   ---------------------------------------------------------------- */
+const SVG_NS = "http://www.w3.org/2000/svg";
+let isPlaying = true;
+let rafId = null;
+let lastFrame = 0;
+let spawnAccumulator = 0;
+const animatedElements = [];   // {el, duration, elapsed, update(t), onDone}
+
+// Geometrie der Zelle (an SVG angepasst!)
+const GEOM = {
+  cathodeX: 120,
+  anodeX:   580,
+  ionYMin:  225,
+  ionYMax:  420,
+  beakerBottom: 430,
+  bubbleStartCathode: 250,
+  bubbleStartAnode:   250,
+  bubbleTopExit:      210,
+  // Drahtpfad für Elektronen (Anode -> oben -> links -> Kathode)
+  wirePath: [
+    {x:580, y:110}, {x:580, y:70},
+    {x:120, y:70},  {x:120, y:110}
+  ],
+};
+
+function rand(min, max){ return Math.random() * (max-min) + min; }
+
+function clearAnimations(){
+  bubbleGroup.innerHTML = "";
+  ionGroup.innerHTML    = "";
+  electronGroup.innerHTML = "";
+  cathodeDeposit.setAttribute("height", "0");
+  cathodeDeposit.setAttribute("y", GEOM.beakerBottom);
+  anodeCorrosion.setAttribute("height", "0");
+  anodeCorrosion.setAttribute("opacity", "0");
+  animatedElements.length = 0;
+}
+
+/* RAF main loop ---------------------------------------------------- */
+function animLoop(now){
+  if (!isPlaying) { rafId = null; return; }
+  if (!lastFrame) lastFrame = now;
+  const dt = Math.min((now - lastFrame) / 1000, 0.06); // clamp gegen tab-switch
+  lastFrame = now;
+
+  // 1) Bestehende Animationen updaten
+  for (let i = animatedElements.length - 1; i >= 0; i--) {
+    const a = animatedElements[i];
+    a.elapsed += dt;
+    const t = a.elapsed / a.duration;
+    if (t >= 1) {
+      try { a.update(1); } catch(e){}
+      try { a.el.remove(); } catch(e){}
+      if (a.onDone) a.onDone();
+      animatedElements.splice(i, 1);
+    } else {
+      try { a.update(t); } catch(e){}
+    }
+  }
+
+  // 2) Neue Elemente spawnen (Rate hängt von Spannung ab)
+  const V = parseFloat(voltageSel.value);
+  const spawnRate = 0.4 + V * 0.35;     // events pro sekunde
+  spawnAccumulator += dt * spawnRate;
+  while (spawnAccumulator >= 1) {
+    spawnAccumulator -= 1;
+    spawnTick();
+  }
+
+  rafId = requestAnimationFrame(animLoop);
+}
+
+function startAnimationLoop(){
+  if (rafId) return;
+  lastFrame = 0;
+  spawnAccumulator = 0;
+  rafId = requestAnimationFrame(animLoop);
+}
+function stopAnimationLoop(){
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+}
+
+/* SPAWN-TICK – wird unabhängig vom RAF-Tempo aufgerufen */
+function spawnTick(){
+  const elKey = electrolyteSel.value;
+  const el    = ELECTROLYTES[elKey];
+  const anode = anodeSel.value, cathode = cathodeSel.value;
+  const rx    = el.reactions(anode, cathode);
+  const V     = parseFloat(voltageSel.value);
+  const dur   = Math.max(1.2, 4.0 - V * 0.25);   // Ionen-Wanderdauer
+
+  // Kation -> Kathode
+  const y1 = rand(GEOM.ionYMin, GEOM.ionYMax);
+  spawnIon(el.cations[0], resolveCss(el.ionColors.kation),
+           rand(330, 430), y1, GEOM.cathodeX + 18, y1 + rand(-12,12), dur);
+
+  // Anion -> Anode
+  const y2 = rand(GEOM.ionYMin, GEOM.ionYMax);
+  spawnIon(el.anions[0], resolveCss(el.ionColors.anion),
+           rand(270, 370), y2, GEOM.anodeX - 18, y2 + rand(-12,12), dur);
+
+  // Kathodenseite: Gas oder Metallabscheidung
+  if (rx.bubbleCathode) {
+    spawnBubble(GEOM.cathodeX + 18, GEOM.bubbleStartCathode + rand(0,140),
+                gasColor(rx.bubbleCathode));
+  } else {
+    growDeposit(rx.cathProductColor);
+  }
+
+  // Anodenseite: Gas oder aktive Anode löst sich
+  if (rx.bubbleAnode) {
+    spawnBubble(GEOM.anodeX - 18, GEOM.bubbleStartAnode + rand(0,140),
+                gasColor(rx.bubbleAnode));
+  }
+  if (!INERT.includes(anode)) {
+    dissolveAnode();
+  }
+
+  // Elektron durch den Draht
+  spawnElectron(Math.max(0.8, 3.2 - V * 0.2));
+}
+
+/* ----------------------------------------------------------------
+   Einzelne Spawner
+   ---------------------------------------------------------------- */
+function spawnIon(symbol, color, fromX, fromY, toX, toY, duration){
+  const g = document.createElementNS(SVG_NS, "g");
+  const c = document.createElementNS(SVG_NS, "circle");
+  c.setAttribute("r", "13");
+  c.setAttribute("fill", color);
+  c.setAttribute("stroke", "rgba(0,0,0,.25)");
+  c.setAttribute("stroke-width", "1");
+  const t = document.createElementNS(SVG_NS, "text");
+  t.setAttribute("text-anchor", "middle");
+  t.setAttribute("dominant-baseline", "central");
+  t.setAttribute("fill", "white");
+  t.setAttribute("font-size", "10.5");
+  t.setAttribute("font-weight", "800");
+  t.textContent = symbol;
+  g.appendChild(c); g.appendChild(t);
+  g.setAttribute("transform", `translate(${fromX},${fromY})`);
+  ionGroup.appendChild(g);
+
+  animatedElements.push({
+    el: g, duration, elapsed: 0,
+    update(p){
+      const x = fromX + (toX - fromX) * p;
+      const y = fromY + (toY - fromY) * p;
+      g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+      let op = 1;
+      if (p < 0.12) op = p / 0.12;
+      else if (p > 0.85) op = (1 - p) / 0.15;
+      g.setAttribute("opacity", op.toFixed(2));
+    }
+  });
+}
+
+function spawnBubble(x, startY, color){
+  const c = document.createElementNS(SVG_NS, "circle");
+  const r = rand(4, 8);
+  c.setAttribute("r", r.toFixed(1));
+  c.setAttribute("cx", x);
+  c.setAttribute("cy", startY);
+  c.setAttribute("fill", color);
+  c.setAttribute("opacity", "0");
+  c.setAttribute("stroke", "rgba(255,255,255,.55)");
+  c.setAttribute("stroke-width", "1");
+  bubbleGroup.appendChild(c);
+
+  const wobble = rand(-10, 10);
+  const dist   = rand(startY - GEOM.bubbleTopExit + 5, startY - GEOM.bubbleTopExit + 60);
+  const dur    = rand(1.4, 2.4);
+
+  animatedElements.push({
+    el: c, duration: dur, elapsed: 0,
+    update(p){
+      const ny = startY - dist * p;
+      const nx = x + Math.sin(p * Math.PI * 2) * wobble * p;
+      c.setAttribute("cx", nx.toFixed(1));
+      c.setAttribute("cy", ny.toFixed(1));
+      let op = 0.85;
+      if (p < 0.15) op = p / 0.15 * 0.85;
+      else if (p > 0.8) op = (1 - p) / 0.2 * 0.85;
+      c.setAttribute("opacity", op.toFixed(2));
+    }
+  });
+}
+
+function spawnElectron(duration){
+  const c = document.createElementNS(SVG_NS, "circle");
+  c.setAttribute("r", "4.5");
+  c.setAttribute("fill", resolveCss("var(--electron)"));
+  c.setAttribute("stroke", "#b45309");
+  c.setAttribute("stroke-width", "0.8");
+  c.setAttribute("cx", GEOM.wirePath[0].x);
+  c.setAttribute("cy", GEOM.wirePath[0].y);
+  electronGroup.appendChild(c);
+
+  // Path-Segmente vorberechnen
+  const pts = GEOM.wirePath;
+  const segLen = [];
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const d = Math.hypot(pts[i+1].x - pts[i].x, pts[i+1].y - pts[i].y);
+    segLen.push(d); total += d;
+  }
+
+  animatedElements.push({
+    el: c, duration, elapsed: 0,
+    update(p){
+      const dist = p * total;
+      let acc = 0;
+      for (let i = 0; i < segLen.length; i++) {
+        if (dist <= acc + segLen[i]) {
+          const u = (dist - acc) / segLen[i];
+          const x = pts[i].x + (pts[i+1].x - pts[i].x) * u;
+          const y = pts[i].y + (pts[i+1].y - pts[i].y) * u;
+          c.setAttribute("cx", x.toFixed(1));
+          c.setAttribute("cy", y.toFixed(1));
+          break;
+        }
+        acc += segLen[i];
+      }
+      let op = 1;
+      if (p < 0.1) op = p / 0.1;
+      else if (p > 0.9) op = (1 - p) / 0.1;
+      c.setAttribute("opacity", op.toFixed(2));
+    }
+  });
+}
+
+function growDeposit(colorVar){
+  const h = parseFloat(cathodeDeposit.getAttribute("height")) || 0;
+  if (h < 290) {
+    const nh = h + 0.8;
+    cathodeDeposit.setAttribute("height", nh.toFixed(1));
+    cathodeDeposit.setAttribute("y", (GEOM.beakerBottom - nh).toFixed(1));
+    cathodeDeposit.setAttribute("fill", resolveCss(colorVar));
+  }
+}
+
+function dissolveAnode(){
+  const h = parseFloat(anodeCorrosion.getAttribute("height")) || 0;
+  if (h < 220) {
+    anodeCorrosion.setAttribute("height", (h + 0.5).toFixed(1));
+    anodeCorrosion.setAttribute("opacity", "0.45");
+  }
+  const curH = parseFloat(anodeBar.getAttribute("height"));
+  if (curH > 220) {
+    anodeBar.setAttribute("height", (curH - 0.4).toFixed(1));
+    anodeBar.setAttribute("y", (parseFloat(anodeBar.getAttribute("y")) + 0.4).toFixed(1));
+  }
+}
+
+function gasColor(kind){
+  const map = {
+    "H₂":"--gas-h2", "O₂":"--gas-o2", "Cl₂":"--gas-cl2",
+    "Br₂":"--gas-br2", "I₂":"--gas-i2", "CO₂":"--gas-o2"
+  };
+  const v = map[kind] || "--gas-h2";
+  return resolveCss(`var(${v})`);
+}
+
+function getCssVarColor(name){
+  return getComputedStyle(document.body).getPropertyValue(name).trim() || null;
+}
+function resolveCss(v){
+  if (!v) return v;
+  if (typeof v === "string" && v.startsWith("var(")) {
+    const m = v.match(/var\((--[^)]+)\)/);
+    if (m) {
+      const c = getComputedStyle(document.body).getPropertyValue(m[1]).trim();
+      return c || v;
+    }
+  }
+  return v;
+}
+
+/* ----------------------------------------------------------------
+   UI UPDATE
+   ---------------------------------------------------------------- */
+function render(){
+  const elKey = electrolyteSel.value;
+  const el = ELECTROLYTES[elKey];
+  const anode = anodeSel.value;
+  const cathode = cathodeSel.value;
+  const rx = el.reactions(anode, cathode);
+  const V = parseFloat(voltageSel.value);
+
+  // Header & Badges
+  cellTitle.textContent = `${el.formulaShort} · ${anode} | ${cathode}`;
+  modeBadge.textContent = el.phase === "l" ? "Schmelzelektrolyse" : "Wässrige Lösung";
+  electrolyteText.textContent = el.formulaShort;
+
+  // Reaktionsgleichungen
+  cathodeEqEl.textContent = rx.cathode;
+  anodeEqEl.textContent   = rx.anode;
+  overallEqEl.textContent = rx.overall;
+  cathodeDescEl.textContent = rx.cathodeDesc;
+  anodeDescEl.textContent   = rx.anodeDesc;
+  overallDescEl.textContent = rx.overallDesc;
+  noteBox.textContent = el.note;
+
+  // Steckbrief
+  kElectrolyte.textContent = el.name;
+  kCations.textContent     = el.cations.join(", ");
+  kAnions.textContent      = el.anions.join(", ");
+  kAnode.textContent       = `${ELECTRODES[anode].name} (${anode})`;
+  kCathode.textContent     = `${ELECTRODES[cathode].name} (${cathode})`;
+  kVoltage.textContent     = el.Umin + "  ·  eingestellt: " + V.toFixed(1) + " V";
+  kCellType.textContent    = el.phase === "l" ? "Schmelzflusselektrolyse" : "Wässrige Elektrolyse";
+
+  // Tags
+  renderTags(eduktTags,    rx.eduktTags);
+  renderTags(cathProdTags, rx.cathodeProd);
+  renderTags(anProdTags,   rx.anodeProd);
+
+  // Elektrodenfarbe und Beschriftung
+  anodeBar.setAttribute("fill", resolveCss(ELECTRODES[anode].color));
+  cathodeBar.setAttribute("fill", resolveCss(ELECTRODES[cathode].color));
+  anodeLabel.textContent   = `${anode} – ${INERT.includes(anode) ? "inert" : "aktiv"}`;
+  cathodeLabel.textContent = `${cathode} – ${INERT.includes(cathode) ? "inert" : "aktiv"}`;
+
+  // Elektroden zurücksetzen
+  anodeBar.setAttribute("height", "320"); anodeBar.setAttribute("y", "110");
+
+  // Lösungsfarbe
+  solutionFill.setAttribute("fill", "url(#solGrad)");
+  document.documentElement.style.setProperty("--solution", el.surfaceColor);
+
+  // Spannung
+  voltageOut.textContent   = V.toFixed(1) + " V";
+  voltageLabel.textContent = V.toFixed(1) + " V";
+
+  // Animation: stoppen, leeren, neu starten falls aktiv
+  stopAnimationLoop();
+  clearAnimations();
+  if (isPlaying) startAnimationLoop();
+}
+
+function renderTags(container, list){
+  container.innerHTML = "";
+  list.forEach(([txt, cls]) => {
+    const span = document.createElement("span");
+    span.className = "tag " + (cls || "");
+    span.textContent = txt;
+    container.appendChild(span);
+  });
+}
+
+/* ----------------------------------------------------------------
+   EVENT LISTENER
+   ---------------------------------------------------------------- */
+[electrolyteSel, anodeSel, cathodeSel].forEach(el => el.addEventListener("change", render));
+voltageSel.addEventListener("input", render);
+
+$("playBtn").addEventListener("click", () => {
+  isPlaying = true;
+  $("playBtn").classList.add("active");
+  $("pauseBtn").classList.remove("active");
+  startAnimationLoop();
+});
+$("pauseBtn").addEventListener("click", () => {
+  isPlaying = false;
+  $("pauseBtn").classList.add("active");
+  $("playBtn").classList.remove("active");
+  stopAnimationLoop();
+});
+$("resetBtn").addEventListener("click", () => {
+  stopAnimationLoop();
+  clearAnimations();
+  isPlaying = true;
+  $("playBtn").classList.add("active");
+  $("pauseBtn").classList.remove("active");
+  render();
+  startAnimationLoop();
+});
+
+/* ----------------------------------------------------------------
+   START
+   ---------------------------------------------------------------- */
+render();
+
+</script>
+
+</body>
+</html>
